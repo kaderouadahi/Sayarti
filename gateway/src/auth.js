@@ -2,12 +2,17 @@ const jwt = require('jsonwebtoken');
 const claims = require('./claims');
 
 const PUBLIC = ['/auth/register', '/auth/login'];
+const CATALOGUE = /^\/vehicles(\/(?!mine\/?$)[^/]+)?\/?$/;
 const ROLES = ['acheteur', 'vendeur', 'transitaire', 'admin'];
 const STATUTS = ['valide', 'non_valide'];
 const nonEmpty = (v) => (typeof v === 'string' || typeof v === 'number') && String(v).trim() !== '';
 
 module.exports = (secret) => (req, res, next) => {
-  if (req.method === 'POST' && PUBLIC.includes(req.cleanPath)) return next();
+  // Catalogue public, mais /vehicles/mine reste protégé ; un jeton éventuel est ignoré.
+  if ((req.method === 'POST' && PUBLIC.includes(req.cleanPath)) || (req.method === 'GET' && CATALOGUE.test(req.cleanPath))) {
+    delete req.headers.authorization;
+    return next();
+  }
 
   const match = /^Bearer (\S+)$/.exec(req.headers.authorization || '');
   if (!req.headers.authorization) return res.status(401).json({ message: "Jeton d'authentification manquant." });

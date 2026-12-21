@@ -5,6 +5,8 @@ const path = require('node:path');
 module.exports = (req, res, next) => {
   const url = req.originalUrl;
   const q = url.indexOf('?');
+  // Le proxy coupe l'URL au « # » après notre contrôle.
+  if (url.includes('#')) return res.status(400).json({ message: 'Chemin de la requête invalide.' });
   try {
     req.midPath = decodeURIComponent(q < 0 ? url : url.slice(0, q)).toLowerCase().replace(/[\\/]+/g, '/');
   } catch {

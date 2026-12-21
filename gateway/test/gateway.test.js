@@ -114,6 +114,36 @@ test('routes publiques : méthode ET chemin exacts', async () => {
   assertMessage(await raw(port, '/vehicles/mine'), 401);
   assertMessage(await raw(port, '/auth/login/x', { method: 'POST' }), 401);
   assert.equal(fakes.users.received.length, 2);
+  clear();
+  for (const p of ['/auth/register', '/auth/login']) await raw(port, p, { method: 'POST', headers: bearer() });
+  assert.equal(fakes.users.received.length, 2);
+  for (const e of fakes.users.received) assert.equal(e.headers.authorization, undefined);
+});
+
+test('catalogue visible sans compte', async () => {
+  for (const p of ['/vehicles', '/vehicles?marque=x', '/vehicles/12']) {
+    clear();
+    assert.equal((await raw(port, p)).status, 200, p);
+    assert.equal(fakes.catalogue.received.length, 1, p);
+    assert.equal(fakes.catalogue.received[0].url, p);
+  }
+  const protegees = [['GET', '/vehicles/mine'], ['GET', '/vehicles/mine/'], ['GET', '/vehicles/%6dINE'], ['GET', '/vehicles/x/../mine'],
+    ['GET', '/vehicles/12/x'], ['POST', '/vehicles'], ['PUT', '/vehicles/12'], ['DELETE', '/vehicles/12'], ['GET', '/dossiers/me']];
+  for (const [method, p] of protegees) {
+    clear();
+    assertMessage(await raw(port, p, { method }), 401);
+    assert.ok(nothingReceived(), `${method} ${p}`);
+  }
+  const sansIdentite = (h) => Object.keys(h).filter((k) => k.startsWith('x-user-') || k === 'x-internal-key' || k === 'authorization');
+  clear();
+  await raw(port, '/vehicles', { headers: { 'x-user-id': 'pirate', 'x-user-role': 'admin', 'x-user-status': 'valide', 'x-user-name': 'x', 'x-internal-key': 'cle' } });
+  assert.deepEqual(sansIdentite(fakes.catalogue.received[0].headers), []);
+  // un jeton éventuel est ignoré, même expiré
+  for (const [p, h] of [['/vehicles/12', bearer()], ['/vehicles', bearer({}, { expiresIn: -10 })]]) {
+    clear();
+    assert.equal((await raw(port, p, { headers: h })).status, 200, p);
+    assert.deepEqual(sansIdentite(fakes.catalogue.received[0].headers), [], p);
+  }
 });
 
 test('les quatre X-User-* ont les bonnes valeurs, authorization retiré', async () => {
@@ -178,6 +208,14 @@ test('chemin inconnu ou préfixe collé : 404', async () => {
 
 test('chemin non décodable : 400', async () => {
   assertMessage(await raw(port, '/%zz'), 400);
+  // le proxy coupe l'URL au « # » après le contrôle
+  for (const [method, p] of [['GET', '/vehicles/mine#/..'], ['POST', '/users/me#/../../auth/login']]) {
+    clear();
+    const r = await raw(port, p, { method });
+    assertMessage(r, 400);
+    assert.equal(r.json.message, 'Chemin de la requête invalide.', p);
+    assert.ok(nothingReceived(), p);
+  }
 });
 
 test('corps JSON et multipart transmis octet pour octet', async () => {

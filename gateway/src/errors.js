@@ -1,4 +1,4 @@
-// Gestionnaire d'erreurs final (500 hors liste de CLAUDE.md : à valider par le groupe).
+// Gestionnaire d'erreurs final.
 // eslint-disable-next-line no-unused-vars
 const errorHandler = (err, req, res, next) => {
   if (res.headersSent) return res.destroy();
