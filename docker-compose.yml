@@ -1,0 +1,118 @@
+name: sayarti
+
+# Les variables viennent du fichier .env (modèle : .env.example).
+services:
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # quit(1) si le ping ne répond pas ok
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok ? 0 : 1)"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+    networks: [sayarti]
+
+  gateway:
+    build: ./gateway
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:?GATEWAY_PORT manquant dans le fichier .env}:${GATEWAY_PORT:?GATEWAY_PORT manquant dans le fichier .env}"
+    # Pas de depends_on : la passerelle répond 503 si un service est absent.
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT:?GATEWAY_PORT manquant dans le fichier .env}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant dans le fichier .env}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN}
+      USERS_URL: ${USERS_URL}
+      CATALOGUE_URL: ${CATALOGUE_URL}
+      DOSSIERS_URL: ${DOSSIERS_URL}
+      PAYMENTS_URL: ${PAYMENTS_URL}
+      NOTIFICATIONS_URL: ${NOTIFICATIONS_URL}
+    networks: [sayarti]
+
+  frontend:
+    build: ./frontend
+    ports:
+      # 5173 à confirmer avec le squelette React. Changer FRONTEND_PORT impose de changer aussi FRONTEND_ORIGIN.
+      - "127.0.0.1:${FRONTEND_PORT}:5173"
+    networks: [sayarti]
+
+  users:
+    build: ./services/users
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      USERS_PORT: ${USERS_PORT}
+      MONGO_URI: ${MONGO_URI}
+      USERS_DB: ${USERS_DB}
+      INTERNAL_KEY: ${INTERNAL_KEY:?INTERNAL_KEY manquante dans le fichier .env}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant dans le fichier .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD manquant dans le fichier .env}
+    networks: [sayarti]
+
+  catalogue:
+    build: ./services/catalogue
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      CATALOGUE_PORT: ${CATALOGUE_PORT}
+      MONGO_URI: ${MONGO_URI}
+      CATALOGUE_DB: ${CATALOGUE_DB}
+      INTERNAL_KEY: ${INTERNAL_KEY:?INTERNAL_KEY manquante dans le fichier .env}
+    networks: [sayarti]
+
+  dossiers:
+    build: ./services/dossiers
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      DOSSIERS_PORT: ${DOSSIERS_PORT}
+      MONGO_URI: ${MONGO_URI}
+      DOSSIERS_DB: ${DOSSIERS_DB}
+      INTERNAL_KEY: ${INTERNAL_KEY:?INTERNAL_KEY manquante dans le fichier .env}
+      USERS_URL: ${USERS_URL}
+      CATALOGUE_URL: ${CATALOGUE_URL}
+      PAYMENTS_URL: ${PAYMENTS_URL}
+      NOTIFICATIONS_URL: ${NOTIFICATIONS_URL}
+    volumes:
+      # Chemin à confirmer avec P3 et P4.
+      - documents:/data/documents
+    networks: [sayarti]
+
+  payments:
+    build: ./services/payments
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      PAYMENTS_PORT: ${PAYMENTS_PORT}
+      MONGO_URI: ${MONGO_URI}
+      PAYMENTS_DB: ${PAYMENTS_DB}
+      INTERNAL_KEY: ${INTERNAL_KEY:?INTERNAL_KEY manquante dans le fichier .env}
+    networks: [sayarti]
+
+  notifications:
+    build: ./services/notifications
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NOTIFICATIONS_PORT: ${NOTIFICATIONS_PORT}
+      MONGO_URI: ${MONGO_URI}
+      NOTIFICATIONS_DB: ${NOTIFICATIONS_DB}
+      INTERNAL_KEY: ${INTERNAL_KEY:?INTERNAL_KEY manquante dans le fichier .env}
+    networks: [sayarti]
+
+networks:
+  sayarti:
+    # Nom fixe, sans le préfixe du projet.
+    name: sayarti
+
+volumes:
+  mongo-data:
+  documents:
