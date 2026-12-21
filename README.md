@@ -32,7 +32,7 @@ Sayarti/
 ├── .env.example               ← modèle des variables d'environnement (à copier en .env)
 ├── .gitignore                 ← fichiers que Git ignore (node_modules, .env…)
 ├── .gitattributes             ← force les fins de ligne Linux (évite les plantages Docker sous Windows)
-├── docker-compose.yml         ← lance tout le projet en une commande (à créer par P6)
+├── docker-compose.yml         ← lance tout le projet en une commande
 │
 ├── docs/                      ← documentation du projet
 │   └── Sayarti - Document de conception.pdf
@@ -61,8 +61,6 @@ Sayarti/
 
 ## Lancer le projet
 
-> Le fichier `docker-compose.yml` sera ajouté par P6. Ces étapes s'appliqueront dès qu'il sera en place.
-
 **Prérequis :** Git, et Docker Desktop (avec WSL2 sous Windows).
 
 ```bash
@@ -73,6 +71,16 @@ docker compose up --build
 ```
 
 Sous PowerShell, remplacer `cp` par `Copy-Item .env.example .env`.
+
+La commande complète échoue tant qu'un service ou le front n'a pas de Dockerfile. En attendant, lancer seulement MongoDB et la passerelle (un `.env` rempli est aussi nécessaire) :
+
+```bash
+docker compose up --build mongo gateway
+```
+
+Si le port 8080 est déjà pris (par Steam, par exemple), changer `GATEWAY_PORT` dans `.env`.
+
+Pour arrêter : `docker compose down`. Attention, l'option `-v` efface toutes les données.
 
 ---
 
