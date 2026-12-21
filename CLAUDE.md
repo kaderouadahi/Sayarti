@@ -58,6 +58,17 @@ Projet académique : Projet Web avancé et microservices, ING4 Software Engineer
 - Messages de commit en français, à l'impératif présent : « Ajoute la route de réponse à un litige ».
 - Variables d'environnement : toujours lues depuis `process.env`, et déclarées dans `.env.example` avec une valeur factice.
 
-## À fixer par le groupe (ne pas inventer)
+## Contrats entre services (validés par le groupe le 21 décembre 2026)
 
-Le format exact des en-têtes transmis par la passerelle, le nom de l'en-tête de la clé interne et le format JSON des erreurs seront fixés lors de la réunion « contrats ». Tant qu'ils ne figurent pas ici, demande avant de choisir.
+**En-têtes transmis par la passerelle** (les seules valeurs possibles) :
+- `X-User-Id` : identifiant de l'utilisateur.
+- `X-User-Name` : nom, encodé avec `encodeURIComponent`. À lire avec `decodeURIComponent(req.headers['x-user-name'])`.
+- `X-User-Role` : `acheteur`, `vendeur`, `transitaire` ou `admin`.
+- `X-User-Status` : `valide` ou `non_valide`. Un acheteur et l'admin sont toujours `valide`.
+
+Dans Express, les en-têtes se lisent en minuscules. La passerelle efface ces en-têtes s'ils viennent de l'extérieur.
+
+**Clé interne :** en-tête `X-Internal-Key`, valeur `process.env.INTERNAL_KEY`. Le service appelé la vérifie lui-même : absente ou fausse, il répond 401.
+
+**Erreurs :** le bon code HTTP et un JSON de forme fixe, avec une phrase propre à chaque erreur :
+`res.status(409).json({ message: "Ce véhicule est déjà réservé." })`
