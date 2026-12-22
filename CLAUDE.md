@@ -49,7 +49,7 @@ Projet académique : Projet Web avancé et microservices, ING4 Software Engineer
 
 ## Codes HTTP utilisés
 
-200 succès · 201 création · 400 requête invalide · 401 non authentifié · 403 rôle insuffisant, compte non validé, ou route `/internal/` appelée depuis l'extérieur · 404 introuvable · 409 conflit (véhicule réservé, dossier actif existant, transition interdite, litige hors période…) · 422 règle métier non respectée · 500 erreur imprévue de la passerelle · 503 service appelé indisponible.
+200 succès · 201 création · 400 requête invalide · 401 non authentifié · 403 rôle insuffisant, compte non validé, ou route `/internal/` appelée depuis l'extérieur · 404 introuvable · 409 conflit (véhicule réservé, dossier actif existant, transition interdite, litige hors période…) · 422 règle métier non respectée · 500 erreur imprévue de la passerelle ou d'un service · 503 service appelé indisponible.
 
 ## Conventions
 
@@ -72,3 +72,7 @@ Dans Express, les en-têtes se lisent en minuscules. La passerelle efface ces en
 
 **Erreurs :** le bon code HTTP et un JSON de forme fixe, avec une phrase propre à chaque erreur :
 `res.status(409).json({ message: "Ce véhicule est déjà réservé." })`
+
+**Jeton JWT (créé par P1, vérifié par la passerelle) :** signé en HS256 avec `JWT_SECRET`, il contient les champs `id`, `nom`, `role` et `statut` (noms à respecter exactement), avec les mêmes valeurs que les en-têtes ci-dessus. Les champs `iat` et `exp` s'y ajoutent automatiquement. Convention proposée par P6, annoncée au groupe le 21 décembre 2026.
+
+**Documents déposés :** le service Dossiers les enregistre dans `/data/documents` (volume Docker `documents`). Convention proposée par P6, annoncée au groupe le 21 décembre 2026.
