@@ -49,7 +49,7 @@ Projet académique : Projet Web avancé et microservices, ING4 Software Engineer
 
 ## Codes HTTP utilisés
 
-200 succès · 201 création · 400 requête invalide · 401 non authentifié · 403 rôle insuffisant, compte non validé, ou route `/internal/` appelée depuis l'extérieur · 404 introuvable · 409 conflit (véhicule réservé, dossier actif existant, transition interdite, litige hors période…) · 422 règle métier non respectée · 500 erreur imprévue de la passerelle ou d'un service · 503 service appelé indisponible.
+200 succès · 201 création · 400 requête invalide · 401 non authentifié · 403 rôle insuffisant, compte non validé, ou route `/internal/` appelée depuis l'extérieur · 404 introuvable · 409 conflit (e-mail déjà utilisé, véhicule réservé, dossier actif existant, transition interdite, litige hors période…) · 422 règle métier non respectée · 500 erreur imprévue de la passerelle ou d'un service · 503 service appelé indisponible.
 
 ## Conventions
 
