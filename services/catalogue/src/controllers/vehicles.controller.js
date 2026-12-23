@@ -8,7 +8,7 @@ function buildFilters(query) {
         filter.marque = query.marque.trim();
     }
     if (typeof query.modele === 'string' && query.modele.trim()) {
-        filter.modele = query.modele.trim();
+        filter.modele = query.modele.trim().toLowerCase();
     }
     if (query.annee !== undefined && query.annee !== '') {
         const annee = Number(query.annee);
