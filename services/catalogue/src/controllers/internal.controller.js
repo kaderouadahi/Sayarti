@@ -24,13 +24,27 @@ async function reserveVehicle(req, res, next) {
 
 async function releaseVehicle(req, res, next) {
     try {
+        const { id } = req.params;
         const updated = await Vehicle.findByIdAndUpdate(
-            req.params.id,
+            { _id: id, statut: 'reserve' },
             { $set: { statut: 'disponible' } },
             { new: true }
         ).lean();
 
-        if (!updated) return res.status(404).json({ message: 'Véhicule introuvable.' });
+        if (!updated) {
+            const current = await Vehicle.findById(id).select('statut').lean();
+            if (!current) {
+                return res.status(404).json({ message: 'Véhicule introuvable.' });
+            }
+            if (current.statut === 'vendu') {
+                return res.status(409).json({
+                    message: 'Impossible de libérer un véhicule déjà vendu.',
+                });
+            }
+            return res.status(409).json({
+                message: 'Le véhicule n’est pas réservé.',
+            });
+        }
         return res.status(200).json(updated);
     } catch (err) {
         return next(err);
@@ -39,13 +53,20 @@ async function releaseVehicle(req, res, next) {
 
 async function markVehicleSold(req, res, next) {
     try {
-        const updated = await Vehicle.findByIdAndUpdate(
-            req.params.id,
+        const { id } = req.params;
+        const updated = await Vehicle.findOneAndUpdate(
+            { _id: id, statut: { $in: ['disponible', 'reserve'] } },
             { $set: { statut: 'vendu' } },
             { new: true }
         ).lean();
 
-        if (!updated) return res.status(404).json({ message: 'Véhicule introuvable.' });
+        if (!updated) {
+            const current = await Vehicle.findById(id).select('statut').lean();
+            if (!current) {
+                return res.status(404).json({ message: 'Véhicule introuvable.' });
+            }
+            return res.status(409).json({ message: 'Ce véhicule est déjà vendu.' });
+        }
         return res.status(200).json(updated);
     } catch (err) {
         return next(err);

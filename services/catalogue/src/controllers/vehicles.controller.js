@@ -1,14 +1,18 @@
 const Vehicle = require('../models/vehicle.model');
 const { checkEligibility } = require('../utils/eligibility');
 
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function buildFilters(query) {
     const filter = { statut: 'disponible' };
 
     if (typeof query.marque === 'string' && query.marque.trim()) {
-        filter.marque = query.marque.trim();
+        filter.marque = new RegExp(`^${escapeRegex(query.marque.trim())}$`, 'i');
     }
     if (typeof query.modele === 'string' && query.modele.trim()) {
-        filter.modele = query.modele.trim().toLowerCase();
+        filter.modele = new RegExp(`^${escapeRegex(query.modele.trim())}$`, 'i');
     }
     if (query.annee !== undefined && query.annee !== '') {
         const annee = Number(query.annee);
