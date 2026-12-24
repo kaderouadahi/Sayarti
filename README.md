@@ -72,15 +72,57 @@ docker compose up --build
 
 Sous PowerShell, remplacer `cp` par `Copy-Item .env.example .env`.
 
-La commande complète échoue tant qu'un service ou le front n'a pas de Dockerfile. En attendant, lancer seulement MongoDB et la passerelle (un `.env` rempli est aussi nécessaire) :
+La commande complète échoue encore : `services/dossiers` n'a pas de Dockerfile, et `services/catalogue` n'a ni `package-lock.json` ni `src/server.js`. La commande qui marche aujourd'hui (un `.env` rempli est nécessaire) :
 
 ```bash
-docker compose up --build mongo gateway
+docker compose up --build mongo gateway users payments notifications frontend
 ```
+
+`catalogue` et `dossiers` s'ajouteront à cette liste quand ils seront prêts.
 
 Si le port 8080 est déjà pris (par Steam, par exemple), changer `GATEWAY_PORT` dans `.env`.
 
 Pour arrêter : `docker compose down`. Attention, l'option `-v` efface toutes les données.
+
+---
+
+## Travailler sur le front
+
+Lancer les services avec Docker, sans `frontend` (sinon le port 5173 est déjà pris) :
+
+```bash
+docker compose up --build mongo gateway users payments notifications
+```
+
+Puis, dans un autre terminal (il faut Node 22.22 ou plus) :
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Ouvrir http://localhost:5173, et non `127.0.0.1`, que la passerelle refuse. `npm test` lance les tests.
+
+**Remplacer sa page :** chaque écran a son fichier dans `frontend/src/pages/`. Remplacer son contenu suffit. Les adresses et les droits d'accès sont dans `frontend/src/routes.jsx`.
+
+**Appeler la passerelle :** toujours avec `api()`, qui ajoute le jeton, et afficher les erreurs avec `afficherErreur()` :
+
+```jsx
+import { api } from '../api.js';
+import { useErreurs } from '../erreurs.jsx';
+
+const { afficherErreur } = useErreurs();
+
+try {
+  const vehicules = await api('/vehicles');
+  await api('/users/me', { methode: 'PUT', corps: formulaire });
+} catch (erreur) {
+  afficherErreur(erreur);
+}
+```
+
+**Couleurs :** toujours `var(--bleu)`, `var(--perle)`… définies dans `frontend/src/theme.css`, jamais une couleur en dur. Les styles vont dans `frontend/src/styles.css`, et les classes `.bouton` et `.champ` sont prêtes à l'emploi.
 
 ---
 
