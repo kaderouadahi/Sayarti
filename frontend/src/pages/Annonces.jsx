@@ -104,9 +104,12 @@ export default function Annonces() {
     }
   }
 
+  const compteNonValide = user?.statut === 'non_valide';
+
   useEffect(() => {
+    if (compteNonValide) return;
     chargerAnnonces();
-  }, []);
+  }, [compteNonValide]);
 
   function mettreAJourChamp(event) {
     const { name, value } = event.target;
@@ -173,15 +176,20 @@ export default function Annonces() {
     }
   }
 
-  const compteNonValide = user?.statut === 'non_valide';
+  if (compteNonValide) {
+    return (
+      <Page titre="Mes annonces">
+        <div className="annonces-attente" role="status">
+          <p className="annonces-attente-titre">Votre compte attend la validation de l’admin.</p>
+          <p>Votre compte doit être validé par l’administrateur avant de publier un véhicule.</p>
+        </div>
+      </Page>
+    );
+  }
 
   return (
     <Page titre="Mes annonces">
-      {compteNonValide && (
-        <p className="information" role="status">
-          Votre compte vendeur doit être validé par l’administrateur avant de publier un véhicule.
-        </p>
-      )}
+
 
       {confirmation && (
         <p className="information" role="status">

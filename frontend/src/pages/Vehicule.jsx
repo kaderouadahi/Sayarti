@@ -47,12 +47,13 @@ export default function Vehicule() {
   const [vehicule, setVehicule] = useState(null);
   const [photoActive, setPhotoActive] = useState(0);
   const [chargement, setChargement] = useState(true);
-  const [reservationEnCours, setReservationEnCours] = useState(false);
+  const [messageReservation, setMessageReservation] = useState('');
 
   useEffect(() => {
     let actif = true;
     setChargement(true);
     setPhotoActive(0);
+    setMessageReservation('');
 
     api(`/vehicles/${encodeURIComponent(id)}`)
       .then((donnees) => {
@@ -73,7 +74,7 @@ export default function Vehicule() {
     };
   }, [id, afficherErreur]);
 
-  async function gererReservation() {
+  function gererReservation() {
     if (!vehicule) return;
 
     if (!user) {
@@ -81,20 +82,9 @@ export default function Vehicule() {
       return;
     }
 
-    const vehicleId = vehicule._id ?? vehicule.id ?? id;
-    setReservationEnCours(true);
-    try {
-      const dossier = await api('/dossiers', {
-        methode: 'POST',
-        corps: { vehicleId },
-      });
-      const dossierId = dossier?._id ?? dossier?.id ?? dossier?.dossier?._id ?? dossier?.dossier?.id;
-      naviguer(dossierId ? `/dossiers/${dossierId}` : '/dossiers');
-    } catch (erreur) {
-      afficherErreur(erreur);
-    } finally {
-      setReservationEnCours(false);
-    }
+    setMessageReservation(
+      'La réservation et la création de dossier sont gérées par un autre module.'
+    );
   }
 
   if (chargement) {
@@ -132,7 +122,6 @@ export default function Vehicule() {
     (vehicule.vendeurId ? `Vendeur #${String(vehicule.vendeurId).slice(-6)}` : 'Vendeur partenaire');
   const vendeurValide = vehicule.vendeur?.valide ?? vehicule.vendeurValide ?? true;
   const estDisponible = vehicule.statut === 'disponible';
-  const peutReserver = estDisponible && (!user || user.role === 'acheteur');
 
   return (
     <div className="vehicule-page">
@@ -181,20 +170,20 @@ export default function Vehicule() {
               </p>
 
               {estDisponible ? (
-                peutReserver ? (
+                <>
                   <button
                     type="button"
                     className="bouton bouton-inverse vehicule-reserver"
-                    disabled={reservationEnCours}
                     onClick={gererReservation}
                   >
-                    {reservationEnCours ? 'Réservation en cours…' : 'Réserver ce véhicule'}
+                    Réserver ce véhicule
                   </button>
-                ) : (
-                  <p className="vehicule-note">
-                    Seul un compte acheteur peut réserver ce véhicule.
-                  </p>
-                )
+                  {messageReservation && (
+                    <p className="vehicule-note" role="status">
+                      {messageReservation}
+                    </p>
+                  )}
+                </>
               ) : (
                 <p className="vehicule-note">
                   Ce véhicule n’est plus disponible à la réservation.

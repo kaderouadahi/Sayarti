@@ -604,3 +604,25 @@ main {
   flex-wrap: wrap;
   gap: 12px;
 }
+
+.annonces-attente {
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 32px;
+  border: 1px solid var(--ligne);
+  border-radius: var(--rayon);
+  background: var(--perle);
+  text-align: center;
+  display: grid;
+  gap: 12px;
+}
+
+.annonces-attente p {
+  margin: 0;
+}
+
+.annonces-attente-titre {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--bleu);
+}
