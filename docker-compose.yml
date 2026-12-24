@@ -33,8 +33,10 @@ services:
   frontend:
     build: ./frontend
     ports:
-      # 5173 à confirmer avec le squelette React. Changer FRONTEND_PORT impose de changer aussi FRONTEND_ORIGIN.
+      # Changer FRONTEND_PORT impose de changer aussi FRONTEND_ORIGIN.
       - "127.0.0.1:${FRONTEND_PORT}:5173"
+    environment:
+      GATEWAY_PORT: ${GATEWAY_PORT:?GATEWAY_PORT manquant dans le fichier .env}
     networks: [sayarti]
 
   users:

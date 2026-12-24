@@ -1,0 +1,186 @@
+/* Mise en page. Les couleurs viennent de theme.css. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1;
+}
+
+/* En-tête et menu */
+.entete {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: var(--hauteur-entete);
+  padding: 0 var(--marge-page);
+  background: var(--perle);
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 24px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bouton-menu,
+.menu button,
+.bandeau-erreur button {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.bouton-menu {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--bordure-champ);
+  border-radius: var(--rayon);
+}
+
+.menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  padding: 8px var(--marge-page) 20px;
+  background: var(--perle);
+}
+
+.menu.ouvert {
+  border-bottom: 1px solid var(--bordure-champ);
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.menu a {
+  padding: 8px 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.menu a.active {
+  box-shadow: 0 3px 0 var(--bleu);
+}
+
+/* Le menu le plus long (vendeur) tient sur une ligne à partir de 1200 px. */
+@media (min-width: 1200px) {
+  .bouton-menu {
+    display: none;
+  }
+
+  .menu,
+  .menu.ouvert {
+    display: flex;
+    position: static;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px 20px;
+    padding: 0;
+    border-bottom: 0;
+  }
+}
+
+/* Messages */
+.information,
+.bandeau-erreur {
+  margin: 0;
+  padding: 12px var(--marge-page);
+}
+
+.information {
+  background: var(--fond-champ);
+}
+
+.bandeau-erreur {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--erreur-fond);
+  color: var(--erreur);
+}
+
+.bandeau-erreur p {
+  margin: 0;
+}
+
+/* Pages */
+.bandeau-titre {
+  padding: 48px var(--marge-page);
+  background: var(--perle);
+}
+
+.bandeau-titre p {
+  max-width: 60ch;
+}
+
+.contenu {
+  padding: 40px var(--marge-page);
+}
+
+.formulaire {
+  display: grid;
+  gap: 20px;
+  max-width: 420px;
+}
+
+/* Accueil */
+.parcours {
+  margin: 48px var(--marge-page);
+  padding: 40px clamp(20px, 3vw, 40px);
+  border-radius: var(--rayon);
+  background: var(--bleu);
+  color: var(--texte-sur-bleu);
+}
+
+.parcours ol {
+  display: grid;
+  gap: 20px;
+  margin: 32px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parcours li {
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--ligne-sur-bleu);
+  overflow-wrap: break-word;
+}
+
+.parcours h3 {
+  font-size: 19px;
+}
+
+.parcours p {
+  margin: 8px 0 0;
+  color: var(--texte-secondaire-sur-bleu);
+  font-size: 15px;
+}
+
+@media (min-width: 1000px) {
+  .parcours ol {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Pied de page */
+.pied {
+  padding: 24px var(--marge-page);
+  background: var(--bleu);
+  color: var(--texte-sur-bleu);
+}

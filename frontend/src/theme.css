@@ -1,0 +1,156 @@
+/* Identité visuelle de Sayarti (provisoire, à valider par le groupe).
+   Toutes les couleurs, la police et les formes sont ici.
+   Dans les pages : toujours var(--…), jamais une couleur écrite en dur. */
+
+@import '@fontsource-variable/instrument-sans/wdth.css';
+
+:root {
+  /* Couleurs principales */
+  --perle: #dfe3e5; /* en-tête et bandeau de titre */
+  --blanc: #ffffff; /* fond du contenu */
+  --bleu: #12306e; /* bloc principal, boutons, pied de page */
+  --encre: #14171b; /* texte */
+
+  /* Nuances */
+  --texte-secondaire: #575e66;
+  --ligne: #d3d8db;
+  --bordure-champ: #9aa2a8;
+  --fond-champ: #eceff0;
+  --texte-sur-bleu: #ffffff;
+  --texte-secondaire-sur-bleu: #b9c5de;
+  --ligne-sur-bleu: #4b649a;
+
+  /* Messages : couleurs ajoutées pour le squelette, absentes des maquettes */
+  --erreur: #9b1c1c;
+  --erreur-fond: #fbeaea;
+
+  /* Logo */
+  --logo-lettres: var(--bleu);
+  --logo-roues: var(--encre);
+
+  /* Police */
+  --police: 'Instrument Sans Variable', Arial, sans-serif;
+
+  /* Formes */
+  --rayon: 4px;
+  --hauteur-bouton: 56px;
+  --hauteur-entete: 96px;
+  --marge-page: clamp(20px, 5vw, 72px);
+}
+
+/* Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--blanc);
+  color: var(--encre);
+  font-family: var(--police);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+  font-stretch: 88%;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+h1 {
+  font-size: clamp(36px, 5vw, 64px);
+}
+
+h2 {
+  font-size: clamp(28px, 3.5vw, 46px);
+}
+
+h3 {
+  font-size: 21px;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bleu);
+  outline-offset: 3px;
+}
+
+/* Logo */
+.logo {
+  display: block;
+  flex: none;
+  height: auto;
+}
+
+.logo-lettres {
+  fill: var(--logo-lettres);
+}
+
+.logo-roues {
+  fill: var(--logo-roues);
+}
+
+/* Boutons : .bouton sur fond clair, .bouton.bouton-inverse sur fond bleu */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--hauteur-bouton);
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--rayon);
+  background: var(--bleu);
+  color: var(--texte-sur-bleu);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bouton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.bouton-inverse {
+  background: var(--blanc);
+  color: var(--bleu);
+}
+
+/* Champs de formulaire */
+.champ {
+  display: grid;
+  gap: 8px;
+}
+
+.champ input,
+.champ select,
+.champ textarea {
+  width: 100%;
+  min-height: var(--hauteur-bouton);
+  padding: 0 16px;
+  border: 1px solid var(--bordure-champ);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+}
+
+.champ textarea {
+  padding: 14px 16px;
+}
