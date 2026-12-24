@@ -26,7 +26,7 @@ async function releaseVehicle(req, res, next) {
     try {
         const { id } = req.params;
         const updated = await Vehicle.findByIdAndUpdate(
-            { _id: id, statut: 'reserve' },
+            { _id: id, statut: { $in: ['reserve', 'vendu'] } },
             { $set: { statut: 'disponible' } },
             { new: true }
         ).lean();
@@ -36,11 +36,7 @@ async function releaseVehicle(req, res, next) {
             if (!current) {
                 return res.status(404).json({ message: 'Véhicule introuvable.' });
             }
-            if (current.statut === 'vendu') {
-                return res.status(409).json({
-                    message: 'Impossible de libérer un véhicule déjà vendu.',
-                });
-            }
+
             return res.status(409).json({
                 message: 'Le véhicule n’est pas réservé.',
             });

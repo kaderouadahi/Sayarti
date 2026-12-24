@@ -1,5 +1,28 @@
 const Vehicle = require('../models/vehicle.model');
 const { checkEligibility } = require('../utils/eligibility');
+const REQUIRED_FIELDS = [
+    'marque',
+    'modele',
+    'paysDepart',
+    'villeDepart',
+    'annee',
+    'datePremiereCirculation',
+    'kilometrage',
+    'prix',
+    'motorisation',
+];
+
+
+function findMissingFields(body) {
+    return REQUIRED_FIELDS.filter((field) => {
+        const value = body[field];
+        return (
+            value === undefined ||
+            value === null ||
+            (typeof value === 'string' && value.trim() === '')
+        );
+    });
+}
 
 function escapeRegex(value) {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -87,6 +110,14 @@ async function createVehicle(req, res, next) {
             photos,
         } = req.body || {};
 
+        const body = req.body || {};
+        const missing = findMissingFields(body);
+        if (missing.length > 0) {
+            return res.status(400).json({
+                message: `Champs obligatoires manquants : ${missing.join(', ')}.`,
+            });
+        }
+
         const eligibility = checkEligibility({ motorisation, datePremiereCirculation });
         if (!eligibility.eligible) {
             return res.status(422).json({ message: eligibility.message });
@@ -130,38 +161,33 @@ async function updateVehicle(req, res, next) {
         }
 
         const body = req.body || {};
-        const nextMotorisation =
-            body.motorisation !== undefined ? body.motorisation : existing.motorisation;
-        const nextDate =
-            body.datePremiereCirculation !== undefined
-                ? body.datePremiereCirculation
-                : existing.datePremiereCirculation;
+        const missing = findMissingFields(body);
+        if (missing.length > 0) {
+            return res.status(400).json({
+                message: `Champs obligatoires manquants : ${missing.join(', ')}.`,
+            });
+        }
 
         const eligibility = checkEligibility({
-            motorisation: nextMotorisation,
-            datePremiereCirculation: nextDate,
+            motorisation: body.motorisation,
+            datePremiereCirculation: body.datePremiereCirculation,
         });
         if (!eligibility.eligible) {
             return res.status(422).json({ message: eligibility.message });
         }
 
-        const allowedFields = [
-            'marque',
-            'modele',
-            'paysDepart',
-            'villeDepart',
-            'annee',
-            'kilometrage',
-            'prix',
-            'photos',
-        ];
-        for (const field of allowedFields) {
-            if (body[field] !== undefined) {
-                existing[field] = body[field];
-            }
-        }
-        existing.motorisation = eligibility.normalizedMotor;
+        existing.marque = body.marque;
+        existing.modele = body.modele;
+        existing.paysDepart = body.paysDepart;
+        existing.villeDepart = body.villeDepart;
+        existing.annee = body.annee;
         existing.datePremiereCirculation = eligibility.dateCirculation;
+        existing.kilometrage = body.kilometrage;
+        existing.prix = body.prix;
+        existing.motorisation = eligibility.normalizedMotor;
+        if (body.photos !== undefined) {
+            existing.photos = Array.isArray(body.photos) ? body.photos : [];
+        }
 
         await existing.save();
         return res.status(200).json(existing);
