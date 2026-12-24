@@ -3,6 +3,9 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/user.model');
 
 const ROLES_AUTORISES_INSCRIPTION = ['acheteur', 'vendeur', 'transitaire'];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_NOM_LENGTH = 100;
+const MIN_PASSWORD_LENGTH = 8;
 
 function serializeUser(user) {
   return {
@@ -19,12 +22,33 @@ async function register(req, res, next) {
   try {
     const { nom, email, telephone, motDePasse, role } = req.body || {};
 
-    if (!nom || !email || !telephone || !motDePasse) {
-      return res.status(400).json({ message: 'Tous les champs obligatoires sont requis.' });
+    if (!nom || !email || !telephone || !motDePasse || !role) {
+      return res.status(400).json({ message: 'Tous les champs obligatoires (y compris le rôle) sont requis.' });
     }
 
-    const normalizedRole = typeof role === 'string' ? role.trim().toLowerCase() : 'acheteur';
-    const requestedRole = normalizedRole || 'acheteur';
+    const cleanNom = String(nom).trim();
+    const cleanEmail = String(email).toLowerCase().trim();
+    const cleanTelephone = String(telephone).trim();
+    const cleanPassword = String(motDePasse);
+    const requestedRole = typeof role === 'string' ? role.trim().toLowerCase() : '';
+
+    if (!cleanNom || !cleanEmail || !cleanTelephone || !requestedRole) {
+      return res.status(400).json({ message: 'Tous les champs obligatoires (y compris le rôle) sont requis.' });
+    }
+
+    if (cleanNom.length > MAX_NOM_LENGTH) {
+      return res.status(400).json({ message: `Le nom ne doit pas dépasser ${MAX_NOM_LENGTH} caractères.` });
+    }
+
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      return res.status(400).json({ message: 'Adresse e-mail invalide.' });
+    }
+
+    if (cleanPassword.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({
+        message: `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`,
+      });
+    }
 
     if (requestedRole === 'admin') {
       return res.status(403).json({ message: 'La création du rôle admin est interdite.' });
@@ -34,12 +58,12 @@ async function register(req, res, next) {
       return res.status(400).json({ message: 'Rôle invalide.' });
     }
 
-    const passwordHash = await bcrypt.hash(String(motDePasse), 10);
+    const passwordHash = await bcrypt.hash(cleanPassword, 10);
 
     const user = await User.create({
-      nom: String(nom).trim(),
-      email: String(email).toLowerCase().trim(),
-      telephone: String(telephone).trim(),
+      nom: cleanNom,
+      email: cleanEmail,
+      telephone: cleanTelephone,
       motDePasse: passwordHash,
       role: requestedRole,
     });
