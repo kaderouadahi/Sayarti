@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { ErreurApi, SESSION_EXPIREE, surSessionExpiree } from './api.js';
 import { useSession } from './session.jsx';
@@ -27,13 +27,13 @@ export function FournisseurErreurs({ children }) {
     });
   });
 
-  const afficherErreur = (e) => {
+  const afficherErreur = useCallback((e) => {
     const attendue = e instanceof ErreurApi;
     if (!attendue) console.error(e);
     // La session expirée a déjà son message, sur la page de connexion.
     if (e?.message === SESSION_EXPIREE) return;
     setErreur({ message: attendue ? e.message : 'Une erreur inattendue s’est produite.', chemin: chemin.current });
-  };
+  }, []);
 
   const message = erreur?.chemin === emplacement.pathname ? erreur.message : null;
   return <Contexte value={{ message, afficherErreur, fermerErreur: () => setErreur(null) }}>{children}</Contexte>;

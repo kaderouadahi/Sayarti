@@ -92,8 +92,9 @@ describe('accès aux pages', () => {
   );
 
   it('indique qui réalise l’écran', async () => {
-    await rendre('/catalogue');
-    expect(screen.getByText('Écran à réaliser par P2')).toBeTruthy();
+    ouvrirSession(session());
+    await rendre('/notifications');
+    expect(screen.getByText('Écran à réaliser par P5')).toBeTruthy();
   });
 
   it('ramène le visiteur à la page demandée, avec sa query', async () => {

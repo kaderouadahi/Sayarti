@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
+import { useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ErreurApi, api } from '../src/api.js';
 import { useErreurs } from '../src/erreurs.jsx';
@@ -26,6 +27,12 @@ function PageDouble() {
   const { afficherErreur } = useErreurs();
   const deux = () => ['/users/me', '/notifications'].forEach((c) => api(c).catch(afficherErreur));
   return <button onClick={deux}>Deux appels</button>;
+}
+
+function PageChargement() {
+  const { afficherErreur } = useErreurs();
+  useEffect(() => { api('/vehicles').catch(afficherErreur); }, [afficherErreur]);
+  return null;
 }
 
 describe('401', () => {
@@ -152,8 +159,17 @@ describe('bandeau et écran de secours', () => {
     await cliquer(screen.getByRole('button', { name: 'Fermer' }));
     expect(alerte()).toBeNull();
     await cliquer(bouton);
-    await cliquer(within(screen.getByRole('navigation')).getByRole('link', { name: 'Catalogue' }));
+    await cliquer(within(screen.getByRole('navigation')).getByRole('link', { name: 'Accueil' }));
     expect(alerte()).toBeNull();
+  });
+
+  it('page qui charge des données à l’affichage : une erreur ne relance pas la requête', async () => {
+    ROUTES.push({ chemin: '/essai', page: PageChargement });
+    const faux = fauxFetch(503, { message: 'Service indisponible.' });
+    await rendre('/essai');
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(alerte()).toBe('Service indisponible.');
+    expect(faux).toHaveBeenCalledTimes(1);
   });
 
   it('erreur inattendue : message générique, détail en console', async () => {
