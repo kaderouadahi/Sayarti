@@ -64,6 +64,7 @@ services:
       CATALOGUE_DB: ${CATALOGUE_DB}
       INTERNAL_KEY: ${INTERNAL_KEY:?INTERNAL_KEY manquante dans le fichier .env}
     networks: [sayarti]
+    
 
   dossiers:
     build: ./services/dossiers
