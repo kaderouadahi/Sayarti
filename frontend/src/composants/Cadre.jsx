@@ -58,11 +58,7 @@ export default function Cadre({ children }) {
           )}
         </nav>
       </header>
-      {enAttente && (
-        <p className="information" role="status">
-          Votre compte attend la validation de l’admin.
-        </p>
-      )}
+
       {message && (
         <div className="bandeau-erreur" role="alert">
           <p>{message}</p>

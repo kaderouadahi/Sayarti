@@ -8,7 +8,7 @@ const FILTRES_INITIAUX = {
   marque: '',
   modele: '',
   annee: '',
-  prixMax: '35000',
+  prixMax: '',
   motorisation: '',
 };
 
@@ -144,7 +144,7 @@ export default function Catalogue() {
                 type="number"
                 min="0"
                 step="500"
-                placeholder="35 000 €"
+                placeholder=" €"
                 value={brouillon.prixMax}
                 onChange={mettreAJourChamp}
               />
