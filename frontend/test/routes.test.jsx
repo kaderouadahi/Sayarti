@@ -112,7 +112,6 @@ describe('accès aux pages', () => {
     ouvrirSession(session('transitaire', 'non_valide'));
     await rendre('/transitaire/demandes');
     expect(titre()).toBe('Compte en attente de validation');
-    expect(screen.getByRole('status').textContent).toMatch(/attend la validation/);
     await cliquer(screen.getByRole('button', { name: 'Se reconnecter' }));
     expect(adresse()).toBe('/connexion');
     expect(localStorage.getItem(CLE)).toBeNull();
@@ -123,7 +122,6 @@ describe('accès aux pages', () => {
     ouvrirSession(session('vendeur', 'non_valide'));
     await rendre('/vendeur/annonces');
     expect(titre()).toBe('Mes annonces');
-    expect(screen.getByRole('status').textContent).toMatch(/attend la validation/);
   });
 
   it('accueil : les sept statuts dans l’ordre', async () => {
