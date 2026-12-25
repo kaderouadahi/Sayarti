@@ -57,6 +57,7 @@ Projet académique : Projet Web avancé et microservices, ING4 Software Engineer
 - Branches Git : `p<numéro>/<sujet>`, par exemple `p4/litiges`. Toute modification passe par une pull request relue par un autre membre.
 - Messages de commit en français, à l'impératif présent : « Ajoute la route de réponse à un litige ».
 - Variables d'environnement : toujours lues depuis `process.env`, et déclarées dans `.env.example` avec une valeur factice.
+- Identité visuelle : les couleurs, la police et les formes sont dans `frontend/src/theme.css`, le logo dans `frontend/src/composants/Logo.jsx`. Les pages utilisent toujours `var(--…)`, jamais une couleur en dur.
 
 ## Contrats entre services (validés par le groupe le 21 décembre 2026)
 
