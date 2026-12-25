@@ -1,5 +1,5 @@
-import PageAttente from '../composants/PageAttente.jsx';
-
+import Page from '../composants/Page.jsx';
+import ListeDossiers from '../composants/p4/ListeDossiers.jsx';
 export default function Dossiers() {
-  return <PageAttente titre="Dossiers" partie="P3 et P4" />;
+  return <Page titre="Dossiers"><ListeDossiers/></Page>;
 }

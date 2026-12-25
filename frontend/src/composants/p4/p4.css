@@ -1,0 +1,24 @@
+/* Couleurs et formes du thème partagé de Sayarti, sans modification globale. */
+.p4-layout{display:grid;gap:24px;max-width:1100px;margin:auto}
+.p4-panel{border:1px solid var(--ligne);border-radius:var(--rayon);padding:clamp(16px,3vw,30px);display:grid;gap:16px;min-width:0}
+.p4-panel h2{font-size:clamp(22px,3vw,30px)}
+.p4-panel p{margin:0;overflow-wrap:anywhere}
+.p4-panel small,.p4-list-row small{display:block;color:var(--texte-secondaire)}
+.p4-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.p4-top,.p4-list-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.p4-timeline{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));list-style:none;padding:0;margin:0;gap:10px}
+.p4-timeline li{display:grid;align-content:start;gap:8px;color:var(--texte-secondaire);font-size:14px;overflow-wrap:anywhere}
+.p4-step{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--bordure-champ);font-weight:600}
+.p4-done .p4-step,.p4-current .p4-step{background:var(--bleu);color:var(--blanc);border-color:var(--bleu)}
+.p4-current{color:var(--bleu)!important}.p4-current .p4-step{outline:3px solid var(--ligne);outline-offset:2px}
+.p4-history,.p4-docs{padding-left:0;list-style:none;margin:0;display:grid;gap:10px}
+.p4-docs li{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ligne);padding:10px 0;overflow-wrap:anywhere}
+.p4-contacts{display:grid;gap:14px}.p4-contacts article{display:grid;gap:5px;border-bottom:1px solid var(--ligne);padding:0 0 14px;overflow-wrap:anywhere}
+.p4-form{display:grid;gap:14px}.p4-form label{display:grid;gap:5px;font-weight:500}
+.p4-form textarea,.p4-form select,.p4-top select,.p4-form input:not([type=checkbox]){border:1px solid var(--bordure-champ);border-radius:var(--rayon);background:var(--fond-champ);padding:10px;max-width:100%;width:100%}
+.p4-form textarea{resize:vertical}.p4-form fieldset{border:1px solid var(--ligne);min-width:0}.p4-form .p4-check{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.p4-link{background:none;border:none;text-decoration:underline;color:var(--bleu);cursor:pointer;padding:5px;white-space:nowrap}
+.p4-dispute{padding:16px 0;border-bottom:1px solid var(--ligne);display:grid;gap:8px;overflow-wrap:anywhere}
+.p4-alert{background:var(--erreur-fond);color:var(--erreur);padding:12px;border-radius:var(--rayon)}
+.p4-layout button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:760px){.p4-grid{grid-template-columns:1fr}.p4-timeline{grid-template-columns:1fr}.p4-timeline li{grid-template-columns:34px 1fr;align-items:center}.p4-docs li{flex-wrap:wrap}}

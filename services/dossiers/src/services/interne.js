@@ -36,10 +36,10 @@ const rembourser = (paiementId) =>
   appeler(process.env.PAYMENTS_URL, `/internal/payments/${encodeURIComponent(paiementId)}/refund`, 'PATCH');
 
 // Une notification ratée ne doit jamais bloquer le dossier.
-async function notifier(destinataireId, dossierId, type, message) {
+async function notifier(destinataireId, dossierId, type, message, destinataireRole) {
   try {
     await appeler(process.env.NOTIFICATIONS_URL, '/internal/notifications', 'POST', {
-      destinataireId,
+      ...(destinataireRole ? { destinataireRole } : { destinataireId }),
       dossierId: String(dossierId),
       type,
       message,
@@ -54,6 +54,9 @@ module.exports = {
   libererVehicule: (id) => vehicule(id, 'release'),
   vendreVehicule: (id) => vehicule(id, 'sold'),
   creerPaiement,
+  libererPaiement: (id) => appeler(process.env.PAYMENTS_URL, `/internal/payments/${encodeURIComponent(id)}/release`, 'PATCH'),
+  contact: (id) => appeler(process.env.USERS_URL, `/internal/users/${encodeURIComponent(id)}/contact`, 'GET'),
+  notifierAdmin: (dossierId, message) => notifier(undefined, dossierId, 'litige', message, 'admin'),
   rembourser,
   notifier,
 };

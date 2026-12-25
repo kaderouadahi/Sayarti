@@ -14,6 +14,8 @@ const documentSchema = new mongoose.Schema({
   nom: { type: String, required: true },
   // Nom du fichier dans /data/documents.
   fichier: { type: String, required: true },
+  mimeType: String,
+  taille: Number,
   deposeParId: { type: String, required: true },
   deposeParNom: { type: String, required: true },
   date: { type: Date, default: Date.now },
@@ -39,6 +41,8 @@ const litigeSchema = new mongoose.Schema({
   decision: { type: String, enum: ['annulation', 'remplacement_transitaire', 'rejet'] },
   justification: String,
   dateDecision: Date,
+  // Journal de compensation : éviter de rembourser deux fois si Catalogue échoue.
+  remboursementConfirme: { type: Boolean, default: false },
 });
 
 // Le dossier est créé avant la réponse du Catalogue : vendeur, prix et véhicule

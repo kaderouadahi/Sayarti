@@ -4,6 +4,7 @@ const userContext = require('./middlewares/userContext');
 const errorHandler = require('./middlewares/errorHandler');
 const dossierRoutes = require('./routes/dossier.routes');
 const quoteRoutes = require('./routes/quote.routes');
+const p4Routes = require('./routes/p4.routes');
 const Dossier = require('./models/dossier.model');
 const Quote = require('./models/quote.model');
 
@@ -14,8 +15,8 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
-app.use('/dossiers', userContext, dossierRoutes, quoteRoutes);
-// P4 : ajouter ici les routes de suivi, documents et litiges.
+app.use('/dossiers', userContext, dossierRoutes, quoteRoutes, p4Routes);
+
 
 app.use((req, res) => {
   res.status(404).json({ message: 'Route introuvable.' });

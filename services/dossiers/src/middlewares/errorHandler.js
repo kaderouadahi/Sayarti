@@ -3,6 +3,7 @@ function errorHandler(err, req, res, next) {
     return next(err);
   }
 
+  if (err?.type === 'entity.too.large') return res.status(422).json({ message: 'Le fichier ou la requête dépasse la taille autorisée.' });
   if (err && err.name === 'CastError') {
     return res.status(400).json({ message: 'Identifiant invalide.' });
   }

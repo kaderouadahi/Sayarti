@@ -1,0 +1,20 @@
+const express = require('express');
+const role = require('../middlewares/requireRole');
+const valide = require('../middlewares/requireValidatedPro');
+const serialiser = require('../middlewares/serialiserDossier');
+const suivi = require('../controllers/suivi.controller');
+const docs = require('../controllers/documents.controller');
+const litiges = require('../controllers/litiges.controller');
+const router = express.Router();
+const participants = role('acheteur','vendeur','transitaire');
+
+router.get('/', role('admin'), suivi.listeAdmin);
+router.get('/:id', role('acheteur','vendeur','transitaire','admin'), valide, suivi.details);
+router.patch('/:id/status', role('transitaire','admin'), valide, serialiser(suivi.avancer));
+router.get('/:id/documents', role('acheteur','vendeur','transitaire','admin'), valide, docs.liste);
+router.post('/:id/documents', participants, valide, express.raw({ type:'multipart/form-data', limit:'11mb' }), serialiser(docs.ajouter));
+router.get('/:id/documents/:docId', role('acheteur','vendeur','transitaire','admin'), valide, docs.telecharger);
+router.post('/:id/disputes', participants, valide, serialiser(litiges.ouvrir));
+router.patch('/:id/disputes/reply', participants, valide, serialiser(litiges.repondre));
+router.patch('/:id/disputes/resolve', role('admin'), serialiser(litiges.resoudre));
+module.exports = router;

@@ -33,7 +33,7 @@ function jetonActuel() {
   }
 }
 
-export async function api(chemin, { methode = 'GET', corps } = {}) {
+export async function api(chemin, { methode = 'GET', corps, format = 'json' } = {}) {
   const jeton = jetonActuel();
   const formulaire = corps instanceof FormData;
   const headers = {};
@@ -48,6 +48,7 @@ export async function api(chemin, { methode = 'GET', corps } = {}) {
       headers,
       body: formulaire ? corps : JSON.stringify(corps),
     });
+    if (reponse.ok && format === 'blob') return await reponse.blob();
     texte = await reponse.text();
   } catch {
     throw new ErreurApi(0, 'Le serveur ne répond pas. Réessayez dans un instant.');
