@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { startTransition, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { api } from '../api.js';
 import Page from '../composants/Page.jsx';
@@ -68,14 +68,15 @@ export default function Profil() {
         },
       });
 
-      if (typeof deconnecter === 'function') {
+      // La page change en même temps que la session, sinon la protection efface le message.
+      startTransition(() => {
+        naviguer('/connexion', {
+          replace: true,
+          state: {
+            message: 'Profil mis à jour. Veuillez vous reconnecter.',
+          },
+        });
         deconnecter();
-      }
-      naviguer('/connexion', {
-        replace: true,
-        state: {
-          message: 'Profil mis à jour. Veuillez vous reconnecter.',
-        },
       });
     } catch (erreur) {
       afficherErreur(erreur);
