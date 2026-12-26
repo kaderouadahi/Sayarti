@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { api } from '../api.js';
 import { useErreurs } from '../erreurs.jsx';
-import sayartiVisuel from '../assets/sayarti.jpg'; // ou '/sayarti.jpg' si placé dans public/
+import sayartiVisuel from '../assets/inscription.jpg'; 
 
 const ROLES = [
   { valeur: 'acheteur', libelle: 'Acheteur' },
@@ -74,17 +74,7 @@ export default function Inscription() {
           minHeight: '280px',
         }}
       >
-        <Link
-          to="/"
-          style={{
-            fontSize: '22px',
-            fontWeight: 600,
-            textDecoration: 'none',
-            color: 'var(--encre)',
-          }}
-        >
-          Sayarti
-        </Link>
+        
       </aside>
 
       <section

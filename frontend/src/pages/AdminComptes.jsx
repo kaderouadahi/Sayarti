@@ -5,8 +5,13 @@ import { useErreurs } from '../erreurs.jsx';
 
 const ACTIONS_VERIFICATION = [
   { statut: 'valide', libelle: 'Valider' },
-  { statut: 'non_valide', libelle: 'Rejeter / Suspendre' },
+  { statut: 'non_valide', libelle: 'Retirer la validation' },
 ];
+
+const LIBELLES_STATUT = {
+  valide: 'Validé',
+  non_valide: 'En attente',
+};
 
 export default function AdminComptes() {
   const { afficherErreur, fermerErreur } = useErreurs();
@@ -110,11 +115,10 @@ export default function AdminComptes() {
             onChange={(e) => setFiltreStatut(e.target.value)}
           >
             <option value="tous">Tous les statuts</option>
-            <option value="non_valide">En attente (non_valide)</option>
-            <option value="valide">Validés (valide)</option>
+            <option value="non_valide">En attente</option>
+            <option value="valide">Validé</option>
           </select>
         </div>
-
         <button
           type="button"
           className="bouton bouton-inverse"
@@ -131,7 +135,7 @@ export default function AdminComptes() {
         </p>
       ) : comptesFiltres.length === 0 ? (
         <div className="dossier-vide-bloc">
-          <p className="dossier-vide">Aucun compte à valider pour ce filtre.</p>
+          <p className="dossier-vide">Aucun compte à afficher pour ce filtre.</p>
         </div>
       ) : (
         <ul className="dossiers-liste">
@@ -139,7 +143,8 @@ export default function AdminComptes() {
             const id = compte.id ?? compte._id;
             const estPro = ['vendeur', 'transitaire'].includes(compte.role);
             const estValide = compte.statut === 'valide';
-
+            const libelleStatut =
+              LIBELLES_STATUT[compte.statut] ?? 'En attente';
             return (
               <li key={id} className="dossier-carte">
                 <div className="dossier-carte-entete">
@@ -151,20 +156,18 @@ export default function AdminComptes() {
                           : 'dossier-statut'
                       }
                     >
-                      {compte.statut ?? 'non_valide'}
+                      {libelleStatut}
                     </span>
                     <h3>{compte.nom ?? 'Sans nom'}</h3>
                     <p className="dossier-meta">
                       {compte.email} — {compte.telephone ?? 'Téléphone non renseigné'}
                     </p>
                   </div>
-
                   <div className="dossier-carte-prix">
                     <span>Rôle</span>
                     <strong>{compte.role}</strong>
                   </div>
                 </div>
-
                 {estPro && (
                   <div className="dossier-actions">
                     {ACTIONS_VERIFICATION.map((action) => (

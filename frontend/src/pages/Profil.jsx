@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
 import { api } from '../api.js';
 import Page from '../composants/Page.jsx';
 import { useErreurs } from '../erreurs.jsx';
 import { useSession } from '../session.jsx';
 
 export default function Profil() {
-  const { utilisateur, connecter, deconnecter } = useSession();
+  const { utilisateur, deconnecter } = useSession();
   const { afficherErreur, fermerErreur } = useErreurs();
+  const naviguer = useNavigate();
 
   const [nom, setNom] = useState('');
   const [email, setEmail] = useState('');
@@ -15,7 +17,11 @@ export default function Profil() {
   const [statut, setStatut] = useState('');
   const [chargement, setChargement] = useState(true);
   const [envoi, setEnvoi] = useState(false);
-  const [messageSucces, setMessageSucces] = useState('');
+
+  const LIBELLES_STATUT = {
+      valide: 'Validé',
+      non_valide: 'En attente',
+    };
 
   useEffect(() => {
     let actif = true;
@@ -46,23 +52,31 @@ export default function Profil() {
   async function enregistrer(evenement) {
     evenement.preventDefault();
     fermerErreur();
-    setMessageSucces('');
     setEnvoi(true);
 
+    const emailPropre = email.toLowerCase().trim();
+    const nomPropre = nom.trim();
+    const telephonePropre = telephone.trim();
+
     try {
-      const misAJour = await api('/users/me', {
+      await api('/users/me', {
         methode: 'PUT',
         corps: {
-          nom: nom.trim(),
-          telephone: telephone.trim(),
+          nom: nomPropre,
+          email: emailPropre,
+          telephone: telephonePropre,
         },
       });
-      setNom(misAJour?.nom ?? nom.trim());
-      setTelephone(misAJour?.telephone ?? telephone.trim());
-      if (misAJour && typeof connecter === 'function') {
-        connecter(misAJour);
+
+      if (typeof deconnecter === 'function') {
+        deconnecter();
       }
-      setMessageSucces('Profil mis à jour.');
+      naviguer('/connexion', {
+        replace: true,
+        state: {
+          message: 'Profil mis à jour. Veuillez vous reconnecter.',
+        },
+      });
     } catch (erreur) {
       afficherErreur(erreur);
     } finally {
@@ -72,12 +86,6 @@ export default function Profil() {
 
   return (
     <Page titre="Mon profil">
-      {messageSucces && (
-        <p className="information" role="status">
-          {messageSucces}
-        </p>
-      )}
-
       {role && ['vendeur', 'transitaire'].includes(role) && statut !== 'valide' && (
         <p className="information" role="status">
           Votre compte est en attente de validation par l’administrateur. Après validation,
@@ -98,7 +106,13 @@ export default function Profil() {
 
           <div className="champ">
             <label htmlFor="profil-statut">Statut du compte</label>
-            <input id="profil-statut" type="text" value={statut} readOnly disabled />
+            <input
+              id="profil-statut"
+              type="text"
+              value={LIBELLES_STATUT[statut] ?? 'En attente'}
+              readOnly
+              disabled
+            />
           </div>
 
           <div className="champ">
@@ -115,7 +129,14 @@ export default function Profil() {
 
           <div className="champ">
             <label htmlFor="profil-email">Adresse e-mail</label>
-            <input id="profil-email" name="email" type="email" value={email} readOnly disabled />
+            <input
+              id="profil-email"
+              name="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
           </div>
 
           <div className="champ">
@@ -129,7 +150,6 @@ export default function Profil() {
               required
             />
           </div>
-
           <div className="dossier-actions">
             <button type="submit" className="bouton" disabled={envoi}>
               {envoi ? 'Enregistrement…' : 'Enregistrer'}

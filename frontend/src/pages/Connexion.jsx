@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { api } from '../api.js';
 import { useErreurs } from '../erreurs.jsx';
 import { useSession } from '../session.jsx';
-import sayartiVisuel from '../assets/sayarti.jpg'; // ou '/sayarti.jpg' si placé dans public/
+import sayartiVisuel from '../assets/sayarti.jpg';
 
 export default function Connexion() {
   const { connecter } = useSession();
@@ -59,17 +59,7 @@ export default function Connexion() {
           minHeight: '280px',
         }}
       >
-        <Link
-          to="/"
-          style={{
-            fontSize: '22px',
-            fontWeight: 600,
-            textDecoration: 'none',
-            color: 'var(--encre)',
-          }}
-        >
-          Sayarti
-        </Link>
+        
       </aside>
 
       <section
