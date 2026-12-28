@@ -175,3 +175,24 @@ test('Annulation : panne paiement, panne catalogue, reprise sans double rembours
   catalogueDown=false;await code(resolve('annulation'),200);assert.equal(db.statut,'annule');
   assert.equal(calls.filter(c=>c.path.endsWith('/refund')).length,2); // échec puis succès, pas de troisième
 });
+test('Annulation visant le transitaire : remboursement et remise en vente',async()=>{
+  fixture();await code(ouvrir(),201);await code(resolve('annulation'),200);
+  assert.equal(db.statut,'annule');
+  assert.ok(calls.some(c=>c.path.startsWith('/internal/payments')&&c.path.endsWith('/refund')));
+  assert.ok(calls.some(c=>c.path.startsWith('/internal/vehicles/')&&c.path.endsWith('/release')));
+});
+test('Remplacement demandé par le transitaire contre l’acheteur',async()=>{
+  fixture();
+  quotes=[{dossierId,transitaireId:ids.transitaire,statut:'accepte',dateValidite:new Date(Date.now()+100000)}];
+  await code(ouvrir('acheteur','transitaire'),201);await code(resolve('remplacement_transitaire'),200);
+  assert.equal(db.statut,'vente_confirmee');assert.equal(db.transitaireId,null);
+  assert.equal(quotes[0].statut,'retire');
+  assert.equal(calls.some(c=>c.path.startsWith('/internal/payments')),false);
+});
+test('Remplacement sans transitaire choisi : refusé',async()=>{
+  fixture('vente_confirmee',{transitaireId:undefined});
+  await code(ouvrir('vendeur'),201);
+  const r=await code(resolve('remplacement_transitaire'),409);
+  assert.equal((await r.json()).message,'Aucun transitaire à remplacer.');
+  assert.equal(db.statut,'litige');
+});

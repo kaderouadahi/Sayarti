@@ -29,7 +29,7 @@ function Reponse({agir,envoi}) {
   </form>;
 }
 function Resolution({d,l,agir,envoi}) {
-  const choices = l.remboursementConfirme ? ['annulation'] : l.partieVisee==='transitaire' && d.transitaireId ? ['remplacement_transitaire','rejet'] : ['annulation','rejet'];
+  const choices = l.remboursementConfirme ? ['annulation'] : ['annulation', ...(d.statutAvantLitige==='transitaire_choisi' && d.transitaireId ? ['remplacement_transitaire'] : []), 'rejet'];
   return <form className="p4-form" onSubmit={async e=>{e.preventDefault(); const f=e.currentTarget;const corps=Object.fromEntries(new FormData(f));if(window.confirm('Confirmer cette décision ?') && await agir('/disputes/resolve','PATCH',corps)) f.reset();}}>
     <h3>Décision de l’administrateur</h3>
     {l.remboursementConfirme && <p className="p4-alert">Remboursement confirmé. Terminer la remise en vente en réessayant l’annulation.</p>}
