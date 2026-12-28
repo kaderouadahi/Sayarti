@@ -47,13 +47,13 @@ export default function Vehicule() {
   const [vehicule, setVehicule] = useState(null);
   const [photoActive, setPhotoActive] = useState(0);
   const [chargement, setChargement] = useState(true);
-  const [messageReservation, setMessageReservation] = useState('');
+  const [envoi, setEnvoi] = useState(false);
 
   useEffect(() => {
     let actif = true;
     setChargement(true);
     setPhotoActive(0);
-    setMessageReservation('');
+    setEnvoi(false);
 
     api(`/vehicles/${encodeURIComponent(id)}`)
       .then((donnees) => {
@@ -74,7 +74,7 @@ export default function Vehicule() {
     };
   }, [id, afficherErreur]);
 
-  function gererReservation() {
+  async function gererReservation() {
     if (!vehicule) return;
 
     if (!user) {
@@ -82,9 +82,14 @@ export default function Vehicule() {
       return;
     }
 
-    setMessageReservation(
-      'La réservation et la création de dossier sont gérées par un autre module.'
-    );
+    setEnvoi(true);
+    try {
+      const dossier = await api('/dossiers', { methode: 'POST', corps: { vehiculeId: id } });
+      naviguer(`/dossiers/${dossier._id}`);
+    } catch (erreur) {
+      afficherErreur(erreur);
+      setEnvoi(false);
+    }
   }
 
   if (chargement) {
@@ -169,25 +174,21 @@ export default function Vehicule() {
                 expédiée.
               </p>
 
-              {estDisponible ? (
-                <>
-                  <button
-                    type="button"
-                    className="bouton bouton-inverse vehicule-reserver"
-                    onClick={gererReservation}
-                  >
-                    Réserver ce véhicule
-                  </button>
-                  {messageReservation && (
-                    <p className="vehicule-note" role="status">
-                      {messageReservation}
-                    </p>
-                  )}
-                </>
-              ) : (
+              {!estDisponible ? (
                 <p className="vehicule-note">
                   Ce véhicule n’est plus disponible à la réservation.
                 </p>
+              ) : !user || user.role === 'acheteur' ? (
+                <button
+                  type="button"
+                  className="bouton bouton-inverse vehicule-reserver"
+                  onClick={gererReservation}
+                  disabled={envoi}
+                >
+                  Réserver ce véhicule
+                </button>
+              ) : (
+                <p className="vehicule-note">Seul un acheteur peut réserver un véhicule.</p>
               )}
 
               <p className="vehicule-simulation">

@@ -70,6 +70,8 @@ const dossierSchema = new mongoose.Schema(
     },
     statutAvantLitige: { type: String, enum: ['vente_confirmee', 'transitaire_choisi'] },
     paiementId: String,
+    // Évite un second remboursement, et la vente d'un véhicule déjà remboursé.
+    remboursementConfirme: { type: Boolean, default: false },
     historique: [historiqueSchema],
     documents: [documentSchema],
     litiges: [litigeSchema],

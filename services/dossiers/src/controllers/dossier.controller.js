@@ -26,6 +26,7 @@ async function createDossier(req, res) {
 
   // 2 et 3. Réserver le véhicule, puis bloquer l'argent. En cas d'échec, tout défaire.
   let vehiculeReserve = false;
+  let paiementId;
   try {
     const reservation = await services.reserverVehicule(dossier.vehiculeId);
     vehiculeReserve = true;
@@ -39,20 +40,29 @@ async function createDossier(req, res) {
       montant: reservation.prix,
     });
 
+    paiementId = paiement._id || paiement.id;
+
+    // Le Catalogue renvoie le véhicule à plat.
+    const { marque, modele, paysDepart, villeDepart, annee } = reservation;
     dossier.set({
       vendeurId: reservation.vendeurId,
       vendeurNom: reservation.vendeurNom,
       prix: reservation.prix,
-      vehicule: reservation.vehicule,
-      paiementId: paiement._id || paiement.id,
+      vehicule: { marque, modele, paysDepart, villeDepart, annee },
+      paiementId,
     });
     await dossier.save();
   } catch (err) {
+    if (paiementId) {
+      await services.rembourser(paiementId)
+        .catch((e) => console.error(`Paiement ${paiementId} du dossier ${dossier._id} non remboursé : ${e.message}`));
+    }
     if (vehiculeReserve) {
       await services.libererVehicule(dossier.vehiculeId)
         .catch((e) => console.error(`Véhicule ${dossier.vehiculeId} non libéré : ${e.message}`));
     }
-    await dossier.deleteOne();
+    await dossier.deleteOne()
+      .catch((e) => console.error(`Dossier ${dossier._id} non supprimé : ${e.message}`));
     throw err;
   }
 
@@ -85,8 +95,11 @@ async function trouverDossier(id) {
 
 // PATCH /dossiers/:id/confirm-sale
 async function confirmSale(req, res) {
-  const { vendeurId } = await trouverDossier(req.params.id);
+  const { vendeurId, remboursementConfirme } = await trouverDossier(req.params.id);
   if (vendeurId !== req.user.id) throw httpError(403, 'Ce dossier ne concerne pas vos véhicules.');
+  if (remboursementConfirme) {
+    throw httpError(409, 'L’acheteur a déjà été remboursé : terminez l’annulation au lieu de confirmer la vente.');
+  }
 
   const dossier = await changerStatut(req.params.id, 'reserve', 'vente_confirmee', req.user.id);
   try {
@@ -102,18 +115,27 @@ async function confirmSale(req, res) {
 
 // PATCH /dossiers/:id/cancel : seulement au statut « Réservé ».
 async function cancelDossier(req, res) {
-  const { acheteurId, vendeurId } = await trouverDossier(req.params.id);
+  const trouve = await trouverDossier(req.params.id);
+  const { acheteurId, vendeurId, statut, paiementId } = trouve;
   const concerne = req.user.role === 'acheteur' ? acheteurId : vendeurId;
   if (concerne !== req.user.id) throw httpError(403, 'Ce dossier n’est pas le vôtre.');
 
-  const dossier = await changerStatut(req.params.id, 'reserve', 'annule', req.user.id);
-  try {
-    if (dossier.paiementId) await services.rembourser(dossier.paiementId);
-    await services.libererVehicule(dossier.vehiculeId);
-  } catch (err) {
-    await annulerChangement(dossier._id, 'reserve', 'annule');
-    throw err;
+  if (statut !== 'reserve') throw httpError(409, 'Cette action n’est pas possible au statut actuel du dossier.');
+  // Réservation encore en cours : annuler maintenant laisserait l'argent bloqué.
+  if (!paiementId) throw httpError(409, 'La réservation n’est pas terminée : le paiement n’est pas encore enregistré.');
+
+  // Le dossier reste « reserve » tant que tout n'est pas fini : l'annulation peut être relancée.
+  if (!trouve.remboursementConfirme) {
+    await services.rembourser(paiementId);
+    trouve.remboursementConfirme = true;
+    await trouve.save();
   }
+  try {
+    await services.libererVehicule(trouve.vehiculeId);
+  } catch {
+    throw httpError(503, 'Le remboursement est fait, mais le véhicule n’est pas remis en vente. Relancez l’annulation.');
+  }
+  const dossier = await changerStatut(req.params.id, 'reserve', 'annule', req.user.id);
 
   const autre = req.user.role === 'acheteur' ? dossier.vendeurId : dossier.acheteurId;
   await services.notifier(autre, dossier._id, 'changement_statut', 'La réservation a été annulée.');
