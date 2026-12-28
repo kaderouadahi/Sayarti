@@ -48,6 +48,7 @@ export default function Vehicule() {
   const [photoActive, setPhotoActive] = useState(0);
   const [chargement, setChargement] = useState(true);
   const [messageReservation, setMessageReservation] = useState('');
+  const [reservationEnCours, setReservationEnCours] = useState(false);
 
   useEffect(() => {
     let actif = true;
@@ -74,17 +75,36 @@ export default function Vehicule() {
     };
   }, [id, afficherErreur]);
 
-  function gererReservation() {
-    if (!vehicule) return;
+  async function gererReservation() {
+    if (!vehicule || reservationEnCours) return;
 
     if (!user) {
       naviguer('/connexion', { state: { de: emplacement } });
       return;
     }
 
-    setMessageReservation(
-      'La réservation et la création de dossier sont gérées par un autre module.'
-    );
+    if (user.role !== 'acheteur') {
+      setMessageReservation(
+        'Seul un compte acheteur peut réserver un véhicule.'
+      );
+      return;
+    }
+
+    setReservationEnCours(true);
+    setMessageReservation('');
+
+    try {
+      const dossier = await api('/dossiers', {
+        methode: 'POST',
+        corps: { vehiculeId: vehicule._id || vehicule.id },
+      });
+
+      naviguer(`/dossiers/${dossier._id || dossier.id}`);
+    } catch (erreur) {
+      afficherErreur(erreur);
+    } finally {
+      setReservationEnCours(false);
+    }
   }
 
   if (chargement) {
@@ -106,21 +126,42 @@ export default function Vehicule() {
     );
   }
 
-  const photos = Array.isArray(vehicule.photos) ? vehicule.photos.filter(Boolean) : [];
+  const photos = Array.isArray(vehicule.photos)
+    ? vehicule.photos.filter(Boolean)
+    : [];
+
   const imagePrincipale = photos[photoActive] ?? photos[0] ?? '';
-  const titre = `${vehicule.marque ?? ''} ${vehicule.modele ?? ''}`.trim() || 'Véhicule';
-  const lieu = [vehicule.villeDepart, vehicule.paysDepart].filter(Boolean).join(', ') || '—';
-  const prix = typeof vehicule.prix === 'number' ? FORMATEUR_EUR.format(vehicule.prix) : '—';
+
+  const titre =
+    `${vehicule.marque ?? ''} ${vehicule.modele ?? ''}`.trim() ||
+    'Véhicule';
+
+  const lieu =
+    [vehicule.villeDepart, vehicule.paysDepart]
+      .filter(Boolean)
+      .join(', ') || '—';
+
+  const prix =
+    typeof vehicule.prix === 'number'
+      ? FORMATEUR_EUR.format(vehicule.prix)
+      : '—';
+
   const km =
     typeof vehicule.kilometrage === 'number'
       ? `${FORMATEUR_KM.format(vehicule.kilometrage)} km`
       : '—';
+
   const vendeurNom =
     vehicule.vendeur?.nom ||
     vehicule.vendeurNom ||
     vehicule.sellerName ||
-    (vehicule.vendeurId ? `Vendeur #${String(vehicule.vendeurId).slice(-6)}` : 'Vendeur partenaire');
-  const vendeurValide = vehicule.vendeur?.valide ?? vehicule.vendeurValide ?? true;
+    (vehicule.vendeurId
+      ? `Vendeur #${String(vehicule.vendeurId).slice(-6)}`
+      : 'Vendeur partenaire');
+
+  const vendeurValide =
+    vehicule.vendeur?.valide ?? vehicule.vendeurValide ?? true;
+
   const estDisponible = vehicule.statut === 'disponible';
 
   return (
@@ -133,12 +174,20 @@ export default function Vehicule() {
 
       <Page titre={titre}>
         <div className="vehicule-layout">
-          <section className="vehicule-galerie" aria-label="Photos du véhicule">
+          <section
+            className="vehicule-galerie"
+            aria-label="Photos du véhicule"
+          >
             <div className="vehicule-photo-principale">
               {imagePrincipale ? (
-                <img src={imagePrincipale} alt={`${titre} — photo ${photoActive + 1}`} />
+                <img
+                  src={imagePrincipale}
+                  alt={`${titre} — photo ${photoActive + 1}`}
+                />
               ) : (
-                <span className="carte-vehicule-sans-photo">Aucune photo disponible</span>
+                <span className="carte-vehicule-sans-photo">
+                  Aucune photo disponible
+                </span>
               )}
             </div>
 
@@ -149,7 +198,9 @@ export default function Vehicule() {
                     key={`${url}-${index}`}
                     type="button"
                     className={
-                      index === photoActive ? 'vehicule-miniature actif' : 'vehicule-miniature'
+                      index === photoActive
+                        ? 'vehicule-miniature actif'
+                        : 'vehicule-miniature'
                     }
                     onClick={() => setPhotoActive(index)}
                     aria-label={`Afficher la photo ${index + 1}`}
@@ -164,9 +215,10 @@ export default function Vehicule() {
           <aside className="vehicule-colonne-droite">
             <div className="vehicule-encart-bleu">
               <p className="vehicule-prix">{prix}</p>
+
               <p className="vehicule-note">
-                Le prix est bloqué à la réservation, puis versé au vendeur quand la voiture est
-                expédiée.
+                Le prix est bloqué à la réservation, puis versé au vendeur
+                quand la voiture est expédiée.
               </p>
 
               {estDisponible ? (
@@ -174,10 +226,14 @@ export default function Vehicule() {
                   <button
                     type="button"
                     className="bouton bouton-inverse vehicule-reserver"
+                    disabled={reservationEnCours}
                     onClick={gererReservation}
                   >
-                    Réserver ce véhicule
+                    {reservationEnCours
+                      ? 'Réservation…'
+                      : 'Réserver ce véhicule'}
                   </button>
+
                   {messageReservation && (
                     <p className="vehicule-note" role="status">
                       {messageReservation}
@@ -195,24 +251,38 @@ export default function Vehicule() {
               </p>
             </div>
 
-            <section className="vehicule-details" aria-label="Caractéristiques du véhicule">
+            <section
+              className="vehicule-details"
+              aria-label="Caractéristiques du véhicule"
+            >
               <dl className="vehicule-specs">
                 <div className="vehicule-spec">
                   <dt>Mise en circulation</dt>
-                  <dd>{formaterMiseEnCirculation(vehicule.datePremiereCirculation, vehicule.annee)}</dd>
+                  <dd>
+                    {formaterMiseEnCirculation(
+                      vehicule.datePremiereCirculation,
+                      vehicule.annee
+                    )}
+                  </dd>
                 </div>
+
                 <div className="vehicule-spec">
                   <dt>Kilométrage</dt>
                   <dd>{km}</dd>
                 </div>
+
                 <div className="vehicule-spec">
                   <dt>Motorisation</dt>
-                  <dd>{formaterMotorisation(vehicule.motorisation)}</dd>
+                  <dd>
+                    {formaterMotorisation(vehicule.motorisation)}
+                  </dd>
                 </div>
+
                 <div className="vehicule-spec">
                   <dt>Lieu</dt>
                   <dd>{lieu}</dd>
                 </div>
+
                 <div className="vehicule-spec">
                   <dt>Vendeur</dt>
                   <dd>
@@ -223,7 +293,8 @@ export default function Vehicule() {
               </dl>
 
               <p className="vehicule-coordonnees">
-                Les coordonnées du vendeur s’affichent dès que vous avez choisi un transitaire.
+                Les coordonnées du vendeur s’affichent dès que vous avez
+                choisi un transitaire.
               </p>
             </section>
           </aside>
