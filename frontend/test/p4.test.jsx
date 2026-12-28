@@ -34,6 +34,19 @@ describe('P4 – écrans du dossier',()=>{
     expect(screen.getByRole('button',{name:'Appliquer la décision'})).toBeTruthy();
     expect(screen.queryByRole('button',{name:'Déposer le document'})).toBeNull();
   });
+  const decisions=async(litige={},dossier={})=>{
+    ouvrirSession(session('admin'));fauxFetch(200,{...d,statut:'litige',statutAvantLitige:'transitaire_choisi',...dossier,litiges:[{_id:'l',motif:'ne_repond_plus',description:'Test',auteurRole:'acheteur',partieVisee:'transitaire',...litige}]});await rendre('/dossiers/7');
+    return [...screen.getByRole('button',{name:'Appliquer la décision'}).form.elements.decision.options].map(o=>o.value).filter(Boolean);
+  };
+  it.each(['acheteur','vendeur','transitaire'])('admin, transitaire choisi, partie visée %s : les trois décisions',async partieVisee=>{
+    expect(await decisions({partieVisee})).toEqual(['annulation','remplacement_transitaire','rejet']);
+  });
+  it('admin, aucun transitaire : annulation et rejet',async()=>{
+    expect(await decisions({partieVisee:'vendeur'},{statutAvantLitige:'vente_confirmee',transitaireId:undefined})).toEqual(['annulation','rejet']);
+  });
+  it('admin, remboursement confirmé : annulation seulement',async()=>{
+    expect(await decisions({remboursementConfirme:true})).toEqual(['annulation']);
+  });
   it('admin : filtrage par statut envoyé à la passerelle',async()=>{
     ouvrirSession(session('admin'));const spy=fauxFetch(200,[d]);await rendre('/admin/dossiers');
     fireEvent.change(screen.getByLabelText('Filtrer par statut'),{target:{value:'litige'}});

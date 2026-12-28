@@ -69,6 +69,11 @@ export default function Dossier() {
     }
   }, [chargerDevis, user?.role]);
 
+  function actualiser() {
+    charger();
+    chargerDevis();
+  }
+
   async function agir(suffixe, methode, corps) {
     setEnvoi(true);
     try {
@@ -85,7 +90,7 @@ export default function Dossier() {
 
   function apresAcceptation(dossierMisAJour) {
     setD(dossierMisAJour);
-    chargerDevis();
+    actualiser();
   }
 
   return (
@@ -112,7 +117,7 @@ export default function Dossier() {
               <span>Véhicule : {titreDossier(d)}</span>
               <button
                 className="p4-link"
-                onClick={charger}
+                onClick={actualiser}
                 disabled={envoi || chargement}
               >
                 Actualiser

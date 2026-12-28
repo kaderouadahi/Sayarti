@@ -64,7 +64,6 @@ async function resoudre(req,res) {
   const champs = {};
   let extras = [];
   if (decision === 'annulation') {
-    if (l.partieVisee === 'transitaire') throw httpError(409,'Un transitaire en faute doit être remplacé.');
     if (!d.paiementId) throw httpError(503,'Paiement indisponible.');
     if (!l.remboursementConfirme) {
       try { await services.rembourser(d.paiementId); }
@@ -77,7 +76,7 @@ async function resoudre(req,res) {
     await Quote.updateMany({ dossierId: d._id, statut: { $in: ['en_attente','accepte'] } }, { statut: 'refuse' });
     vers = 'annule';
   } else if (decision === 'remplacement_transitaire') {
-    if (vers !== 'transitaire_choisi' || !d.transitaireId || l.partieVisee !== 'transitaire') throw httpError(409,'Aucun transitaire visé à remplacer.');
+    if (vers !== 'transitaire_choisi' || !d.transitaireId) throw httpError(409,'Aucun transitaire à remplacer.');
     const anciens = await Quote.find({ dossierId: d._id }).select('transitaireId');
     extras = anciens.map(q=>q.transitaireId);
     await Quote.updateMany({ dossierId:d._id, transitaireId:d.transitaireId },{ statut:'retire' });
