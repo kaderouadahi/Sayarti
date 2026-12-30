@@ -10,6 +10,7 @@ import Documents from '../composants/p4/Documents.jsx';
 import Contacts from '../composants/p4/Contacts.jsx';
 import Litiges from '../composants/p4/Litiges.jsx';
 import ComparateurDevis from '../composants/ComparateurDevis.jsx';
+import Sequestre from '../composants/p5/Sequestre.jsx';
 
 import { titreDossier } from '../composants/p4/constantes.js';
 import '../composants/p4/p4.css';
@@ -131,6 +132,9 @@ export default function Dossier() {
               agir={agir}
               envoi={envoi}
             />
+
+            {/* P5 : séquestre, sans le transitaire */}
+            {['acheteur', 'vendeur', 'admin'].includes(user?.role) && <Sequestre dossier={d} />}
 
             {/* P3 : comparaison des devis pour l'acheteur */}
             {user?.role === 'acheteur' &&
