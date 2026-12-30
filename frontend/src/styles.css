@@ -864,3 +864,12 @@ main {
 .devis-apercu-total strong {
   color: var(--bleu);
 }
+
+/* Cartes paiement et notification (P5) */
+.p5-carte {
+  overflow-wrap: anywhere;
+}
+
+.p5-carte p {
+  margin: 0;
+}

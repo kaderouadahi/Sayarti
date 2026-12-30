@@ -91,12 +91,6 @@ describe('accès aux pages', () => {
     },
   );
 
-  it('indique qui réalise l’écran', async () => {
-    ouvrirSession(session());
-    await rendre('/notifications');
-    expect(screen.getByText('Écran à réaliser par P5')).toBeTruthy();
-  });
-
   it('ramène le visiteur à la page demandée, avec sa query', async () => {
     await rendre('/dossiers/7?onglet=documents');
     const reponse = session('acheteur');
