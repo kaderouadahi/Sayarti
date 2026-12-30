@@ -26,6 +26,8 @@ async function listeAdmin(req, res) {
   return res.json(await Dossier.find(statut ? { statut } : {}).sort({ createdAt: -1 }));
 }
 
+const LIBELLES = { expedie: 'Expédié', au_port: 'Au port', dedouane: 'Dédouané', remis: 'Remis' };
+
 async function avancer(req, res) {
   const d = await charger(req.params.id, req.user, true);
   const vers = req.body?.statut;
@@ -46,7 +48,7 @@ async function avancer(req, res) {
   }
   const maj = await changerStatut(d._id, d.statut, vers, req.user.id, {}, { exception: admin ? 'cloture_admin' : undefined });
   await Promise.all(idsParticipants(d).filter(id => id !== req.user.id)
-    .map(id => services.notifier(id, d._id, 'changement_statut', 'Le dossier est passé au statut : ' + vers.replaceAll('_', ' ') + '.')));
+    .map(id => services.notifier(id, d._id, 'changement_statut', 'Le dossier est passé au statut : ' + LIBELLES[vers] + '.')));
   return res.json(maj);
 }
 module.exports = { details, listeAdmin, avancer };

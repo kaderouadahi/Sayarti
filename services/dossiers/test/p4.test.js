@@ -50,8 +50,9 @@ before(async()=>{
   patch(Quote,'exists',async filter=>quotes.find(q=>match(q,filter))||null);
   patch(Quote,'find',filter=>query(quotes.filter(q=>match(q,filter))));
   patch(Quote,'updateMany',async(filter,update)=>{for(const q of quotes.filter(q=>match(q,filter)))Object.assign(q,update);});
-  voisins=http.createServer((req,res)=>{
-    calls.push({method:req.method,path:req.url,key:req.headers['x-internal-key']});
+  voisins=http.createServer(async(req,res)=>{
+    let brut='';for await(const m of req.setEncoding('utf8'))brut+=m;
+    calls.push({method:req.method,path:req.url,key:req.headers['x-internal-key'],body:brut?JSON.parse(brut):undefined});
     if(req.url.startsWith('/internal/payments')&&paymentDown || req.url.startsWith('/internal/vehicles')&&catalogueDown) {res.writeHead(503,{'Content-Type':'application/json'});return res.end('{}');}
     res.setHeader('Content-Type','application/json');
     if(req.url.includes('/contact'))return res.end(JSON.stringify({id:req.url.split('/')[3],nom:'Contact test',email:'test@example.invalid',telephone:'0000'}));
@@ -195,4 +196,14 @@ test('Remplacement sans transitaire choisi : refusé',async()=>{
   const r=await code(resolve('remplacement_transitaire'),409);
   assert.equal((await r.json()).message,'Aucun transitaire à remplacer.');
   assert.equal(db.statut,'litige');
+});
+test('Suivi : la notification porte le libellé accentué du statut',async()=>{
+  fixture();
+  for(const [statut,libelle] of [['expedie','Expédié'],['au_port','Au port'],['dedouane','Dédouané'],['remis','Remis']]){
+    calls=[];
+    await code(status(statut),200);assert.equal(db.statut,statut);
+    const recus=calls.filter(c=>c.method==='POST'&&c.path==='/internal/notifications').map(c=>c.body);
+    assert.deepEqual(recus.map(n=>n.destinataireId).sort(),[ids.acheteur,ids.vendeur].sort());
+    for(const n of recus)assert.equal(n.message,'Le dossier est passé au statut : '+libelle+'.');
+  }
 });
